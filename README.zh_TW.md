@@ -4,7 +4,9 @@
 
 讓 E-Hentai 與 ExHentai 使用者取得完整圖庫標籤，同時維持習慣的瀏覽排版。
 
-列表一律以網站原生的 **Extended 模式**取得，因為只有它帶著每一個標籤，再用網站自己的樣式畫成 Minimal、Minimal+、Compact、Extended 或 Thumbnail。
+列表一律以網站原生的 **Extended 模式**取得，因為只有它帶著所有實線與虛線標籤，再用網站自己的樣式畫成 Minimal、Minimal+、Compact、Extended 或 Thumbnail。
+
+點線標籤（power 不到 10）不會出現：網站的每一種列表都不提供它們，包括 Extended，只有圖庫頁看得到。
 
 ## 安裝
 

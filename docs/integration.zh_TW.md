@@ -14,7 +14,7 @@ const evrVersion = document.documentElement.getAttribute('data-evr-version') // 
 
 ## 讀取所有標籤
 
-每個圖庫項目的 `data-evr-tags` attribute 提供網站列出的所有標籤的 JSON 陣列，也就是 power 足以被搜尋到的每一個標籤。每筆包含 `name`（原始標籤名稱）與 `tier`，也就是網站自己用來標示標籤確定程度的 class：`gt`（確定）、`gtl`（票數多但尚未確定）、`gtw`（權重低）。為了以防網站日後更動這些 class，遇到不認得的 `tier` 值請當成未知的層級處理。隱藏標籤不影響這份資料。
+每個圖庫項目的 `data-evr-tags` attribute 提供網站列出的所有標籤的 JSON 陣列，也就是 power 足以被搜尋到的每一個標籤。每筆包含 `name`（原始標籤名稱）與 `tier`，也就是網站自己用來標示標籤確定程度的 class：`gt`（確定）、`gtl`（票數多但尚未確定）、`gtw`（權重低，網站目前不會在任何列表上提供）。為了以防網站日後更動這些 class，遇到不認得的 `tier` 值請當成未知的層級處理。隱藏標籤不影響這份資料。
 
 ```js
 const galleries = Array.from(

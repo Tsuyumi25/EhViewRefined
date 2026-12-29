@@ -4,7 +4,9 @@
 
 Get complete gallery tags on E-Hentai and ExHentai while keeping a familiar browsing layout.
 
-The listing is always fetched in the site's native **Extended** mode, which is the only one that carries every tag, and then drawn as Minimal, Minimal+, Compact, Extended or Thumbnail with the site's own styles.
+The listing is always fetched in the site's native **Extended** mode, which is the only one that carries every solid and dashed tag, and then drawn as Minimal, Minimal+, Compact, Extended or Thumbnail with the site's own styles.
+
+Dotted tags, those with a power below 10, never appear: the site leaves them out of every listing, Extended included, and shows them only on the gallery page.
 
 ## Installation
 

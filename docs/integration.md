@@ -14,7 +14,7 @@ const evrVersion = document.documentElement.getAttribute('data-evr-version') // 
 
 ## Reading All Tags
 
-Each gallery item's `data-evr-tags` attribute contains a JSON array of all its tags the site lists, which is every tag with enough power to be searched. Each entry includes `name` (the original tag name) and `tier`, the site's own class for how settled the tag is: `gt` (confirmed), `gtl` (many votes, not yet confirmed) or `gtw` (little weight). In case the site ever changes these classes, treat a `tier` you do not know as an unrecognised tier. Hiding tags does not affect this data.
+Each gallery item's `data-evr-tags` attribute contains a JSON array of all its tags the site lists, which is every tag with enough power to be searched. Each entry includes `name` (the original tag name) and `tier`, the site's own class for how settled the tag is: `gt` (confirmed), `gtl` (many votes, not yet confirmed) or `gtw` (little weight, which the site currently leaves out of every listing). In case the site ever changes these classes, treat a `tier` you do not know as an unrecognised tier. Hiding tags does not affect this data.
 
 ```js
 const galleries = Array.from(
