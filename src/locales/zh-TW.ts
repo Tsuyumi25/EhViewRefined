@@ -35,7 +35,7 @@ export default {
   "settings.languageAuto": "跟隨瀏覽器 / Browser",
   "settings.tagsSection": "標籤",
   "settings.allMyTags": "顯示完整的 My Tags 標籤",
-  "settings.allOtherTags": "顯示完整的非 My Tags 標籤",
+  "settings.allOtherTags": "顯示所有剩餘的標籤",
   "settings.groupTags": "每個 namespace 一列",
   "settings.uploaderTag": "把上傳者顯示在標籤裡",
 }
