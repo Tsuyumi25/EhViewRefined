@@ -1,6 +1,5 @@
 import { createListingPipeline, type ListingPipeline } from './listingPipeline'
 import type { TagOptions } from './rendering/tagArea'
-import type { ListView } from './listingModes'
 import {
   decorateModeSelect,
   findModeSelects,
@@ -15,6 +14,7 @@ import {
   planModeChange,
   readStoredView,
   storeView,
+  type ShownView,
   type ViewStorage,
 } from './viewRouting'
 
@@ -43,18 +43,18 @@ export function startViewSwitcher(options: ViewSwitcherOptions): ViewSwitcher | 
   const href = options.href ?? (() => location.href)
   const navigate = options.navigate ?? (url => location.assign(url))
   const presentation = options.table ? createListingPipeline(options.table, options.tagOptions) : null
-  let view = initialView(readStoredView(storage), extended)
+  let shown = initialView(readStoredView(storage), extended)
 
   function refresh() {
     for (const select of findModeSelects(root)) {
       decorateModeSelect(select)
-      if (extended) syncModeSelect(select, view)
+      if (extended) syncModeSelect(select, shown)
     }
   }
 
-  function apply(next: ListView) {
-    view = next
-    presentation?.setView(next)
+  function apply(next: ShownView) {
+    shown = next
+    presentation?.setView(next.view)
     refresh()
   }
 
@@ -64,18 +64,19 @@ export function startViewSwitcher(options: ViewSwitcherOptions): ViewSwitcher | 
     if (transition.kind === 'ignore') return
     if (transition.kind === 'native') {
       // The site's own handler navigates; only its Extended keeps the opt-out.
-      storeView(storage, transition.mode === 'e' ? 'e' : null)
+      storeView(storage, transition.mode === 'e' ? { view: 'e', native: true } : null)
       return
     }
     // Keep the native handler from navigating to a mode the server never saw.
     event.stopPropagation()
     event.stopImmediatePropagation()
-    storeView(storage, transition.view)
-    if (transition.kind === 'apply') apply(transition.view)
+    const next: ShownView = { view: transition.view, native: false }
+    storeView(storage, next)
+    if (transition.kind === 'apply') apply(next)
     else navigate(transition.url)
   }
 
-  apply(view)
+  apply(shown)
   document.addEventListener('change', onChange, true)
   const stopObserving = observeModeSelects(root, refresh)
 

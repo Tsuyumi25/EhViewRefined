@@ -7,6 +7,12 @@ const nativeExtendedMode = 'dm_e'
 
 export type ModeChoice = { kind: 'simulated'; view: ListView } | { kind: 'native'; mode: ListView }
 
+export interface ShownView {
+  view: ListView
+  /** Chosen through the site's own Extended option, so the menu stays there instead of moving to ours */
+  native: boolean
+}
+
 export type ViewTransition =
   | { kind: 'ignore' }
   | { kind: 'native'; mode: ListView }
@@ -49,17 +55,21 @@ export function planModeChange(
 }
 
 /** A fresh Extended page opens in Thumbnail; only a stored choice overrides it. */
-export function initialView(stored: ListView | null, extended: boolean): ListView {
-  if (!extended) return 'e'
-  return stored ?? 't'
+export function initialView(stored: ShownView | null, extended: boolean): ShownView {
+  if (!extended) return { view: 'e', native: false }
+  return stored ?? { view: 't', native: false }
 }
 
-export function readStoredView(storage: ViewStorage): ListView | null {
-  const stored = storage.getItem(storageKey)
-  return stored && isListView(stored) ? stored : null
+export function readStoredView(storage: ViewStorage): ShownView | null {
+  const choice = parseModeValue(storage.getItem(storageKey) ?? '')
+  if (!choice) return null
+  return choice.kind === 'simulated'
+    ? { view: choice.view, native: false }
+    // Up to 0.1.2 every view was stored without the prefix
+    : { view: choice.mode, native: choice.mode === 'e' }
 }
 
-export function storeView(storage: ViewStorage, view: ListView | null): void {
-  if (view === null) storage.removeItem(storageKey)
-  else storage.setItem(storageKey, view)
+export function storeView(storage: ViewStorage, shown: ShownView | null): void {
+  if (shown === null) storage.removeItem(storageKey)
+  else storage.setItem(storageKey, shown.native ? shown.view : `${simulatedPrefix}${shown.view}`)
 }

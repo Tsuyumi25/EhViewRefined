@@ -92,20 +92,19 @@ describe('stored simulation', () => {
   it('survives the trip to native Extended and comes back on the next page', () => {
     const storage = createStorage()
     const transition = planModeChange('evr-t', { extended: false, href: listingHref })
-    if (transition.kind === 'navigate') storeView(storage, transition.view)
+    if (transition.kind === 'navigate') storeView(storage, { view: transition.view, native: false })
 
-    expect(storage.entries[storageKey]).toBe('t')
-    expect(initialView(readStoredView(storage), true)).toBe('t')
+    expect(initialView(readStoredView(storage), true)).toEqual({ view: 't', native: false })
   })
 
   it('never applies itself on a page without the Extended markup', () => {
     const storage = createStorage({ [storageKey]: 't' })
 
-    expect(initialView(readStoredView(storage), false)).toBe('e')
+    expect(initialView(readStoredView(storage), false).view).toBe('e')
   })
 
   it('opens an unvisited Extended page in Thumbnail', () => {
-    expect(initialView(readStoredView(createStorage()), true)).toBe('t')
+    expect(initialView(readStoredView(createStorage()), true)).toEqual({ view: 't', native: false })
   })
 
   it('falls back to the default when a site mode drops the choice', () => {
@@ -113,15 +112,18 @@ describe('stored simulation', () => {
     storeView(storage, null)
 
     expect(storage.entries).toEqual({})
-    expect(initialView(readStoredView(storage), true)).toBe('t')
+    expect(initialView(readStoredView(storage), true).view).toBe('t')
   })
 
-  it('keeps the untouched Extended layout once it is chosen', () => {
-    const storage = createStorage({ [storageKey]: 'l' })
-    storeView(storage, 'e')
+  it.each([true, false])('remembers which of the two Extended options was chosen (native: %s)', native => {
+    const storage = createStorage()
+    storeView(storage, { view: 'e', native })
 
-    expect(storage.entries[storageKey]).toBe('e')
-    expect(initialView(readStoredView(storage), true)).toBe('e')
+    expect(initialView(readStoredView(storage), true)).toEqual({ view: 'e', native })
+  })
+
+  it('keeps the view of a tab that chose it before the update', () => {
+    expect(readStoredView(createStorage({ [storageKey]: 'l' }))).toEqual({ view: 'l', native: false })
   })
 
   it('ignores an unknown stored mode', () => {

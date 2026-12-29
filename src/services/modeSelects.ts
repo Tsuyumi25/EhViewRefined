@@ -1,6 +1,6 @@
 import { localizeLabel, localizeText } from '@/composables/useI18n'
-import { listViews, type ListView } from './listingModes'
-import { simulatedPrefix } from './viewRouting'
+import { listViews } from './listingModes'
+import { simulatedPrefix, type ShownView } from './viewRouting'
 
 const navSelector = '.searchnav'
 const groupAttribute = 'data-evr-modes'
@@ -54,10 +54,9 @@ export function readModeChoice(select: HTMLSelectElement): string {
   return select.value
 }
 
-// Whenever this script runs, it is the one drawing the listing, Extended included
-export function syncModeSelect(select: HTMLSelectElement, view: ListView): void {
+export function syncModeSelect(select: HTMLSelectElement, { view, native }: ShownView): void {
   const selected = Array.from(select.options).find(option =>
-    option.value === view && option.closest(`optgroup[${groupAttribute}]`),
+    option.value === view && (option.closest(`optgroup[${groupAttribute}]`) === null) === native,
   )
   if (!selected) return
   for (const option of select.options) option.toggleAttribute('selected', option === selected)
