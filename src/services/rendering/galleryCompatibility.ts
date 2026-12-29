@@ -109,11 +109,13 @@ export function createListingHost(source: HTMLTableElement): ListingHost {
       place(node)
     },
     widen(coverScale) {
-      if (!wrapper || widened) return
-      replaced = {
-        width: wrapper.style.getPropertyValue('max-width'),
-        priority: wrapper.style.getPropertyPriority('max-width'),
-      }
+      if (!wrapper) return
+      if (!widened) {
+        replaced = {
+          width: wrapper.style.getPropertyValue('max-width'),
+          priority: wrapper.style.getPropertyPriority('max-width'),
+        }
+      } else if (wrapper.style.maxWidth !== widened) return
       widened = `${Math.round(THUMBNAIL_PAGE * coverScale)}px`
       wrapper.style.setProperty('max-width', widened)
     },

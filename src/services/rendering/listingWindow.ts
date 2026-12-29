@@ -1,10 +1,7 @@
 import type { ListingPipeline } from '../listingPipeline'
 import { PARKED_CLASS, type ItemStrip } from './itemStrip'
+import { rendered, visibleIndex } from './visibleItem'
 import { createWindowMemory, planWindow, spacers, type WindowMemory } from './windowPlan'
-
-function rendered(node: HTMLElement | undefined): node is HTMLElement {
-  return !!node && node.getClientRects().length > 0
-}
 
 /**
  * Draws only the galleries near the viewport. Hidden by a rule or parked, an
@@ -86,14 +83,6 @@ export function startListingWindow(presentation: ListingPipeline): () => void {
     return Math.max(1, columns)
   }
 
-  function visible(strip: ItemStrip): HTMLElement | null {
-    for (let index = strip.start; index < strip.end; index++) {
-      const node = strip.nodeAt(index)
-      if (rendered(node) && node.getBoundingClientRect().bottom > 0) return node
-    }
-    return null
-  }
-
   function update() {
     frame = 0
     if (stopped || !presentation.element.isConnected) return
@@ -117,7 +106,8 @@ export function startListingWindow(presentation: ListingPipeline): () => void {
     // The browser's own anchoring covers other scripts resizing rows later, but it is suppressed while the scroll
     // offset is zero and never sees a jump; measuring after the change only finds what it left uncorrected,
     // since its adjustment runs before getBoundingClientRect answers
-    const anchor = next.target ? null : visible(strip)
+    const index = next.target ? null : visibleIndex(strip)
+    const anchor = index === null ? null : strip.nodeAt(index)
     const before = anchor?.getBoundingClientRect().top ?? 0
     strip.setRange(next.start, next.end)
     fitSpacers(strip, memory)
@@ -129,7 +119,16 @@ export function startListingWindow(presentation: ListingPipeline): () => void {
     schedule()
   }
 
-  const unwatch = presentation.watch(schedule)
+  // A listing drawn anew starts with every item in place; the room kept for the old one must not outlive it by a frame
+  let fitted = presentation.strip
+  const unwatch = presentation.watch(() => {
+    const strip = presentation.strip
+    if (strip !== fitted) {
+      fitted = strip
+      fitSpacers(strip, memoryOf(strip))
+    }
+    schedule()
+  })
   win.addEventListener('scroll', schedule, { passive: true })
   win.addEventListener('resize', schedule)
   schedule()

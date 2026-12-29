@@ -4,7 +4,9 @@ import { createListingHost, syncSelection } from './rendering/galleryCompatibili
 import { createNativeListing, type NativeListing } from './rendering/nativeListing'
 import type { ListView, NativeView } from './listingModes'
 import type { ExtendedGallery } from './gallerySnapshot'
-import { plainTagOptions, type TagOptions } from './rendering/tagArea'
+import { plainTagOptions } from './rendering/tagArea'
+import type { DrawOptions } from './rendering/nativeLayouts'
+import { visibleIndex } from './rendering/visibleItem'
 
 export interface ListingPipeline {
   readonly element: HTMLElement
@@ -16,8 +18,8 @@ export interface ListingPipeline {
   /** Called after the listing on screen gained items or was swapped for another view. */
   watch(listener: () => void): () => void
   revealAll(): void
-  /** Draws the listing again after the tag settings changed. */
-  refreshTags(): void
+  /** Draws the listing again after a setting changed; with a view, only when that view is on screen. */
+  redraw(only?: NativeView): void
   dispose(): void
 }
 
@@ -34,13 +36,13 @@ interface ActiveListing {
  */
 export function createListingPipeline(
   source: HTMLTableElement,
-  tagOptions: () => TagOptions = () => plainTagOptions,
+  drawOptions: () => DrawOptions = () => plainTagOptions,
 ): ListingPipeline {
   const doc = source.ownerDocument
   const host = createListingHost(source)
   let active: ActiveListing | null = null
   let disposed = false
-  const input = createExtendedSource(source, publish, () => tagOptions().uploader)
+  const input = createExtendedSource(source, publish, () => drawOptions().uploader)
   const listeners = new Set<() => void>()
 
   function notify() {
@@ -53,14 +55,13 @@ export function createListingPipeline(
       const gallery = input.gallery(listing.fed++)
       if (gallery) batch.push(gallery)
     }
-    // The scale is written on the rows, so the width has to wait for the first one
-    if (listing.view === 't' && batch.length) host.widen(batch[0].snapshot.coverScale)
     listing.native.append(batch)
+    if (listing.view === 't' && listing.native.coverScale !== null) host.widen(listing.native.coverScale)
     input.release()
   }
 
   function open(next: NativeView): ActiveListing {
-    return { view: next, native: createNativeListing(doc, next, tagOptions()), fed: 0 }
+    return { view: next, native: createNativeListing(doc, next, drawOptions()), fed: 0 }
   }
 
   function publish() {
@@ -111,16 +112,23 @@ export function createListingPipeline(
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
-    refreshTags() {
-      if (disposed) return
+    redraw(only) {
+      if (disposed || (only && active?.view !== only)) return
       input.syncUploaderTags()
       if (!active) return
+      const { strip } = active.native
+      const index = visibleIndex(strip)
+      const top = index === null ? 0 : strip.nodeAt(index)!.getBoundingClientRect().top
       const previous = active.native.element
       active = open(active.view)
       host.mount(active.native.element, active.view)
       feed(active)
       syncSelection(previous, active.native.element)
       notify()
+      // Every node was replaced, so the browser has nothing to anchor on
+      const node = index === null ? undefined : active.native.strip.nodeAt(index)
+      const drift = node ? node.getBoundingClientRect().top - top : 0
+      if (Math.abs(drift) >= 1) doc.defaultView!.scrollBy(0, drift)
     },
     revealAll() {
       const strip = active ? active.native.strip : input.strip

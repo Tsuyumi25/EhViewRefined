@@ -94,6 +94,16 @@ export const {
   subscribe: subscribeInfiniteScroll,
 } = createBooleanSetting(infiniteScrollKey, true)
 
+// Percentages of the site's default size, over the range its own Cover Scaling allows
+export const coverSizes = ['75', '100', '125', '150'] as const
+export type CoverSizeChoice = 'auto' | (typeof coverSizes)[number]
+export const coverSizeKey = 'ehe:cover-size'
+export const {
+  get: getCoverSize,
+  set: setCoverSize,
+  subscribe: subscribeCoverSize,
+} = createSetting<CoverSizeChoice>(coverSizeKey, raw => coverSizes.find(size => size === raw) ?? 'auto')
+
 // 'auto' until a language is picked, so the interface still changes with the browser; picking the language the
 // browser already gives is a choice of its own and stays put
 export const localeKey = 'ehe:locale'

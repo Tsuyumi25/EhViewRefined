@@ -7,6 +7,7 @@ import {
   getAllMyTags, setAllMyTags, subscribeAllMyTags,
   getAllOtherTags, setAllOtherTags, subscribeAllOtherTags,
   getInfiniteScroll, setInfiniteScroll, subscribeInfiniteScroll,
+  coverSizes, getCoverSize, setCoverSize, subscribeCoverSize, type CoverSizeChoice,
   getGroupTags, setGroupTags, subscribeGroupTags,
   getUploaderTag, setUploaderTag, subscribeUploaderTag,
   getLocaleChoice, setLocaleChoice, subscribeLocaleChoice,
@@ -47,6 +48,8 @@ const localeOptions: { value: LocaleChoice; label: string }[] = [
   { value: 'ko', label: '한국어' },
 ]
 const localeChoice = ref<LocaleChoice>(getLocaleChoice())
+
+const coverSize = ref<CoverSizeChoice>(getCoverSize())
 
 const dialog = ref<HTMLElement | null>(null)
 let unsubscribers: (() => void)[] = []
@@ -101,6 +104,9 @@ onMounted(() => {
   }))
   unsubscribers.push(subscribeLocaleChoice(value => {
     localeChoice.value = value
+  }))
+  unsubscribers.push(subscribeCoverSize(value => {
+    coverSize.value = value
   }))
   document.addEventListener('keydown', onKeydown, true)
   document.documentElement.setAttribute(scrollLockAttribute, '')
@@ -163,6 +169,17 @@ onBeforeUnmount(() => {
                 <span class="evr-switch__track"><span class="evr-switch__knob"></span></span>
               </span>
               <span class="evr-settings__label">{{ t(entry.label) }}</span>
+            </label>
+            <label class="evr-settings__row">
+              <span class="evr-settings__label">{{ t('settings.coverSize') }}</span>
+              <select
+                class="evr-settings__select"
+                :value="coverSize"
+                @change="setCoverSize(($event.target as HTMLSelectElement).value as CoverSizeChoice)"
+              >
+                <option value="auto">{{ t('settings.coverSizeAuto') }}</option>
+                <option v-for="size in coverSizes" :key="size" :value="size">{{ size }}%</option>
+              </select>
             </label>
           </section>
           <section class="evr-settings__section">

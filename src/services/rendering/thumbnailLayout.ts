@@ -1,17 +1,22 @@
 import type { ExtendedGallery } from '../gallerySnapshot'
 import { copy } from './galleryCompatibility'
-import { categoryOf, coverOf, downloadOf, element, postedOf, titleOf } from './galleryFragments'
+import { categoryOf, coverOf, downloadOf, element, postedOf, resize, titleOf } from './galleryFragments'
 import { tagAreaOf, type TagOptions } from './tagArea'
 import type { NativeItem, NativeLayout } from './nativeLayouts'
+
+const STYLE_ID = 'evr-native-thumbnail-style'
 
 /**
  * Extended responses omit the native Thumbnail page's inline grid rules. The site
  * multiplies the cell widths and the breakpoints by its Cover Scaling setting.
  */
 function installNativeThumbnailStyles(doc: Document, scale: number): void {
-  if (doc.getElementById('evr-native-thumbnail-style')) return
-  const style = doc.createElement('style')
-  style.id = 'evr-native-thumbnail-style'
+  let style = doc.getElementById(STYLE_ID)
+  if (!style) {
+    style = doc.createElement('style')
+    style.id = STYLE_ID
+    ;(doc.head ?? doc.documentElement).append(style)
+  }
   const px = (value: number) => `${Math.round(value * scale)}px`
   style.textContent = `
 @supports (display: grid) {
@@ -21,7 +26,6 @@ function installNativeThumbnailStyles(doc: Document, scale: number): void {
   @media screen and (max-width: ${px(1090)}) { .gld { grid-template-columns: repeat(3, 1fr); } }
   @media screen and (max-width: ${px(820)}) { .gld { grid-template-columns: repeat(2, 1fr); } }
 }`
-  ;(doc.head ?? doc.documentElement).append(style)
 }
 
 function favouritePanel(doc: Document, gallery: ExtendedGallery): HTMLElement | null {
@@ -36,19 +40,23 @@ function favouritePanel(doc: Document, gallery: ExtendedGallery): HTMLElement | 
   return holder
 }
 
-function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagOptions): NativeItem {
+function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagOptions, coverScale: number): NativeItem {
   const { snapshot, bindings } = gallery
-  installNativeThumbnailStyles(doc, snapshot.coverScale)
+  const ratio = coverScale / snapshot.coverScale
   const card = element(doc, 'div', 'gl1t')
   if (snapshot.fresh !== null) card.setAttribute('data-new', snapshot.fresh)
   card.append(titleOf(doc, gallery, 'gl4t glname glink'))
 
   const frame = element(doc, 'div', 'gl3t')
   if (snapshot.frameStyle) frame.setAttribute('style', snapshot.frameStyle)
+  resize(frame, ratio)
   const link = element(doc, 'a')
   link.setAttribute('href', snapshot.href)
   const cover = coverOf(gallery)
-  if (cover) link.append(cover)
+  if (cover) {
+    resize(cover, ratio)
+    link.append(cover)
+  }
   frame.append(link)
   card.append(frame)
 
@@ -81,5 +89,6 @@ function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagO
 
 export const thumbnailLayout: NativeLayout = {
   root: { tag: 'div', className: 'itg gld' },
+  prepare: installNativeThumbnailStyles,
   renderItem: thumbnailItem,
 }

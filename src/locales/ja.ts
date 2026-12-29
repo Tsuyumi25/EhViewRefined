@@ -28,6 +28,8 @@ export default {
   "settings.button": "設定",
   "settings.browsingSection": "閲覧",
   "settings.infiniteScroll": "無限スクロール",
+  "settings.coverSize": "カバーサイズ",
+  "settings.coverSizeAuto": "サイトの設定に従う",
   "settings.close": "閉じる",
   "settings.language": "言語 / Language",
   "settings.languageAuto": "ブラウザーの言語 / Browser",

@@ -28,6 +28,8 @@ export default {
   "settings.button": "설정",
   "settings.browsingSection": "탐색",
   "settings.infiniteScroll": "무한 스크롤",
+  "settings.coverSize": "표지 크기",
+  "settings.coverSizeAuto": "사이트 설정 따르기",
   "settings.close": "닫기",
   "settings.language": "언어 / Language",
   "settings.languageAuto": "브라우저 언어 / Browser",

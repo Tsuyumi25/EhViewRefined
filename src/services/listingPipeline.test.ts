@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import extended from '../../tests/fixtures/native-listing/extended.html?raw'
 import { createListingPipeline, type ListingPipeline } from './listingPipeline'
 import { galleryKey, outerRows, sourceSelector } from './source/extendedAdapter'
 import { plainTagOptions } from './rendering/tagArea'
+import type { DrawOptions } from './rendering/nativeLayouts'
 
 const RELAY = ['data-evr-tags', 'data-evr-uploader', 'data-evr-rating', 'data-evr-my-rating']
 
@@ -81,13 +82,53 @@ describe('createListingPipeline', () => {
     pipeline.setView('t')
     expect(wrapper.style.maxWidth).toBe(width)
     wrapper.style.maxWidth = '900px'
-    pipeline.refreshTags()
+    pipeline.redraw()
     pipeline.setView('e')
     expect(wrapper.style.maxWidth).toBe('900px')
     pipeline.setView('t')
     expect(wrapper.style.maxWidth).toBe(width)
     pipeline.setView('l')
     expect(wrapper.style.maxWidth).toBe('900px')
+  })
+
+  it('resizes the listing on the spot when another cover size is picked', () => {
+    const wrapper = source.closest<HTMLElement>('.ido')!
+    const options: DrawOptions = { ...plainTagOptions }
+    const pipeline = createListingPipeline(source, () => options)
+    pipeline.setView('t')
+    for (const [coverScale, page, cover] of [[1.5, '2055px', '375px'], [0.75, '1028px', '188px'], [undefined, '1370px', '250px']] as const) {
+      options.coverScale = coverScale
+      pipeline.redraw()
+      expect(wrapper.style.maxWidth).toBe(page)
+      expect(pipeline.element.querySelector<HTMLElement>('.gl3t')!.style.width).toBe(cover)
+    }
+  })
+
+  it('keeps the gallery being read in place when the listing is drawn again at another size', () => {
+    let scrolled = 0
+    const heightOf = (node: Element) => Number.parseFloat(node.querySelector<HTMLElement>('.gl3t')!.style.width) + 100
+    vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const before = Array.from(this.parentElement!.children).slice(0, Array.from(this.parentElement!.children).indexOf(this))
+      const top = before.reduce((sum, node) => sum + heightOf(node), 0) - scrolled
+      return { top, bottom: top + heightOf(this) } as DOMRect
+    })
+    vi.spyOn(window, 'scrollBy').mockImplementation(((_x: number, y: number) => { scrolled += y }) as typeof window.scrollBy)
+
+    const options: DrawOptions = { ...plainTagOptions }
+    const pipeline = createListingPipeline(source, () => options)
+    pipeline.setView('t')
+    scrolled = 3000
+    const reading = shown(pipeline).findIndex(node => node.getBoundingClientRect().bottom > 0)
+    const { top } = shown(pipeline)[reading].getBoundingClientRect()
+    options.coverScale = 1.5
+    pipeline.redraw('t')
+    expect(shown(pipeline)[reading].getBoundingClientRect().top).toBeCloseTo(top)
+
+    const { element } = pipeline
+    pipeline.redraw('m')
+    expect(pipeline.element).toBe(element)
+    vi.restoreAllMocks()
   })
 
   it('puts every row back when it goes away while another view is shown', () => {
@@ -120,10 +161,10 @@ describe('createListingPipeline', () => {
     for (const view of ['e', 't'] as const) {
       pipeline.setView(view)
       options.uploader = false
-      pipeline.refreshTags()
+      pipeline.redraw()
       expect(uploaders().flat()).toEqual([])
       options.uploader = true
-      pipeline.refreshTags()
+      pipeline.redraw()
       expect(uploaders()).toEqual(expected)
     }
   })

@@ -1,5 +1,5 @@
 import { createListingPipeline, type ListingPipeline } from './listingPipeline'
-import type { TagOptions } from './rendering/tagArea'
+import type { DrawOptions } from './rendering/nativeLayouts'
 import {
   decorateModeSelect,
   findModeSelects,
@@ -31,7 +31,7 @@ export interface ViewSwitcherOptions {
   storage?: ViewStorage
   href?: () => string
   navigate?: (url: string) => void
-  tagOptions?: () => TagOptions
+  drawOptions?: () => DrawOptions
 }
 
 export function startViewSwitcher(options: ViewSwitcherOptions): ViewSwitcher | null {
@@ -42,7 +42,7 @@ export function startViewSwitcher(options: ViewSwitcherOptions): ViewSwitcher | 
   const storage = options.storage ?? window.sessionStorage
   const href = options.href ?? (() => location.href)
   const navigate = options.navigate ?? (url => location.assign(url))
-  const presentation = options.table ? createListingPipeline(options.table, options.tagOptions) : null
+  const presentation = options.table ? createListingPipeline(options.table, options.drawOptions) : null
   let shown = initialView(readStoredView(storage), extended)
 
   function refresh() {

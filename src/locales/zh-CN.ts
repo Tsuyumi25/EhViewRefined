@@ -28,6 +28,8 @@ export default {
   "settings.button": "设置",
   "settings.browsingSection": "浏览",
   "settings.infiniteScroll": "无限滚动",
+  "settings.coverSize": "封面大小",
+  "settings.coverSizeAuto": "跟随 E 站设置",
   "settings.close": "关闭",
   "settings.language": "语言 / Language",
   "settings.languageAuto": "跟随浏览器 / Browser",

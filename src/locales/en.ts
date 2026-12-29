@@ -28,6 +28,8 @@ export default {
   "settings.button": "Settings",
   "settings.browsingSection": "Browsing",
   "settings.infiniteScroll": "Infinite scrolling",
+  "settings.coverSize": "Cover size",
+  "settings.coverSizeAuto": "Follow the site's setting",
   "settings.close": "Close",
   "settings.language": "Language",
   "settings.languageAuto": "Browser language",

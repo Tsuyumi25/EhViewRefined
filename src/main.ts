@@ -6,7 +6,7 @@ import { startListingWindow } from '@/services/rendering/listingWindow'
 import { startSettingsHook, startSettingsLaunchers } from '@/services/settingsUi'
 import { startSettingsMenu } from '@/services/settingsMenu'
 import {
-  getInfiniteScroll, getLocaleChoice, subscribeAllMyTags, subscribeAllOtherTags, subscribeGroupTags, subscribeInfiniteScroll,
+  getInfiniteScroll, getLocaleChoice, subscribeAllMyTags, subscribeAllOtherTags, subscribeCoverSize, subscribeGroupTags, subscribeInfiniteScroll,
   subscribeLocaleChoice, subscribeUploaderTag,
 } from '@/services/settings'
 import { setLocale } from '@/composables/useI18n'
@@ -27,7 +27,7 @@ let stopWindow: (() => void) | undefined
 let stopLiveUrl: (() => void) | undefined
 let stopSettingsLaunchers: (() => void) | undefined
 let stopObservingPagination: (() => void) | undefined
-let stopObservingTags: (() => void)[] = []
+let stopObservingDrawing: (() => void)[] = []
 const startup = startEarlyListing(switcher => {
   const presentation = switcher.presentation
   if (presentation) {
@@ -42,8 +42,9 @@ const startup = startEarlyListing(switcher => {
     }
     syncPagination(getInfiniteScroll())
     stopObservingPagination = subscribeInfiniteScroll(syncPagination)
-    stopObservingTags = [subscribeGroupTags, subscribeUploaderTag, subscribeAllMyTags, subscribeAllOtherTags]
-      .map(subscribe => subscribe(() => presentation.refreshTags()))
+    stopObservingDrawing = [subscribeGroupTags, subscribeUploaderTag, subscribeAllMyTags, subscribeAllOtherTags]
+      .map(subscribe => subscribe(() => presentation.redraw()))
+    stopObservingDrawing.push(subscribeCoverSize(() => presentation.redraw('t')))
   }
   stopSettingsLaunchers = startSettingsLaunchers()
 })
@@ -52,7 +53,7 @@ window.addEventListener('pagehide', event => {
   if (event.persisted) return
   stopObservingLocale()
   stopObservingPagination?.()
-  for (const stop of stopObservingTags) stop()
+  for (const stop of stopObservingDrawing) stop()
   stopPagination?.()
   stopWindow?.()
   stopLiveUrl?.()

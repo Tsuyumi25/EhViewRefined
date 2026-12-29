@@ -1,5 +1,5 @@
 import { sourceSelector } from './source/extendedAdapter'
-import { getAllMyTags, getAllOtherTags, getGroupTags, getUploaderTag } from './settings'
+import { getAllMyTags, getAllOtherTags, getCoverSize, getGroupTags, getUploaderTag } from './settings'
 import { startViewSwitcher, type ViewSwitcher } from './viewSwitcher'
 
 /**
@@ -14,17 +14,23 @@ export function startEarlyListing(onReady?: (switcher: ViewSwitcher) => void): {
   let started = false
   let disposed = false
 
+  function coverScale(): number | undefined {
+    const size = getCoverSize()
+    return size === 'auto' ? undefined : Number(size) / 100
+  }
+
   function start(table: HTMLTableElement | null) {
     if (started || disposed) return
     started = true
     observer.disconnect()
     switcher = startViewSwitcher({
       table,
-      tagOptions: () => ({
+      drawOptions: () => ({
         group: getGroupTags(),
         uploader: getUploaderTag(),
         allMyTags: getAllMyTags(),
         allOtherTags: getAllOtherTags(),
+        coverScale: coverScale(),
       }),
     })
   }

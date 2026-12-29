@@ -11,6 +11,7 @@ import thumbnail from '../../../tests/fixtures/native-listing/thumbnail.html?raw
 import { adaptExtendedGallery, outerRows } from '../source/extendedAdapter'
 import { createNativeListing } from './nativeListing'
 import { plainTagOptions, type TagOptions } from './tagArea'
+import type { DrawOptions } from './nativeLayouts'
 import { setLocale } from '@/composables/useI18n'
 
 const fixtures = { e: extended, m: minimal, p: minimalPlus, l: compact, t: thumbnail }
@@ -45,7 +46,7 @@ function omitNativeAdvertisements(listing: Element): void {
 
 const completeTags: TagOptions = { ...plainTagOptions, allMyTags: true, allOtherTags: true }
 
-function render(source: HTMLElement, view: 'm' | 'p' | 'l' | 't', options: TagOptions = plainTagOptions) {
+function render(source: HTMLElement, view: 'm' | 'p' | 'l' | 't', options: DrawOptions = plainTagOptions) {
   const listing = createNativeListing(source.ownerDocument, view, options)
   listing.append(outerRows(source).flatMap(row => adaptExtendedGallery(row) ?? []))
   return listing
@@ -99,6 +100,23 @@ describe('cover sizes', () => {
     const pane = render(source, 'l').element.querySelector<HTMLElement>('.glthumb')!
     const image = pane.querySelector('img')!.style
     expect([pane.style.height, image.width, image.height, image.top]).toEqual(['421px', '206px', '375px', '-17px'])
+  })
+
+  it('draws every cover at the size picked here, whatever scale each page came at', () => {
+    const source = parseListing(fixtures.e)
+    const [, scaled] = outerRows(source)
+    scaled.querySelector('.gl1e')!.setAttribute('style', 'width:375px')
+    scaled.querySelector('.gl1e > div')!.setAttribute('style', 'height:510px;width:309px')
+    scaled.querySelector('.gl1e img')!.setAttribute('style', 'height:563px;width:309px;top:-26px')
+
+    // Following the site, the first gallery decides for the listing; a setting changed since only shows after a reload
+    for (const options of [{ ...plainTagOptions, coverScale: 1 }, plainTagOptions]) {
+      const drawn = render(source, 't', options).element.children[1]
+      const [frame, image] = ['.gl3t', '.gl3t img'].map(selector => drawn.querySelector<HTMLElement>(selector)!.style)
+      expect([frame.width, frame.height]).toEqual(['206px', '340px'])
+      expect([image.width, image.height, image.top]).toEqual(['206px', '375px', '-17px'])
+      expect(source.ownerDocument.getElementById('evr-native-thumbnail-style')!.textContent).toContain('min-width: 250px; max-width: 400px')
+    }
   })
 })
 

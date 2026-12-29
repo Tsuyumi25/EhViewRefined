@@ -21,6 +21,7 @@ Open them with the **Settings** button next to the layout selector, or from the 
 | Setting | Default | |
 |---|---|---|
 | Infinite scrolling | On | Load the next page as you reach the end of the listing |
+| Cover size | Follow the site's setting | Size of the covers in EVR Thumbnail: follow Cover Scaling in the site's settings, or pick 75%, 100%, 125% or 150% here |
 | Show every My Tags tag | On | Show all of a gallery's tags that are in My Tags; natively Minimal+, Compact and Thumbnail show at most 12, and Minimal none |
 | Show every other tag | On | Show all of its remaining tags too; natively only Compact shows them, in what is left of its 12 |
 | One row per namespace | Off | Group tags into the namespace rows Extended shows |

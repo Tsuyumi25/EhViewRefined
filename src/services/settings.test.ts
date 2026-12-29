@@ -170,6 +170,18 @@ describe('script-owned settings', () => {
     stop()
   })
 
+  it('follows the site for cover sizes until one is picked, and ignores one it does not offer', async () => {
+    const settings = await import('./settings')
+    expect(settings.getCoverSize()).toBe('auto')
+    settings.setCoverSize('125')
+    vi.resetModules()
+    expect((await import('./settings')).getCoverSize()).toBe('125')
+
+    manager.values.set(settings.coverSizeKey, '300')
+    vi.resetModules()
+    expect((await import('./settings')).getCoverSize()).toBe('auto')
+  })
+
   it('follows the browser until a language is picked, even the one the browser gives, and ignores one it does not know', async () => {
     vi.stubGlobal('navigator', { languages: ['ja-JP'] })
     const settings = await import('./settings')
