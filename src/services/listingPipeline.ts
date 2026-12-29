@@ -53,6 +53,8 @@ export function createListingPipeline(
       const gallery = input.gallery(listing.fed++)
       if (gallery) batch.push(gallery)
     }
+    // The scale is written on the rows, so the width has to wait for the first one
+    if (listing.view === 't' && batch.length) host.widen(batch[0].snapshot.coverScale)
     listing.native.append(batch)
     input.release()
   }

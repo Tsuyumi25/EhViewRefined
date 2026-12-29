@@ -1,5 +1,4 @@
 import type { ExtendedGallery } from '../gallerySnapshot'
-import { coverGeometry } from './coverGeometry'
 import { copy } from './galleryCompatibility'
 
 export function element(doc: Document, tag: string, className?: string): HTMLElement {
@@ -8,27 +7,39 @@ export function element(doc: Document, tag: string, className?: string): HTMLEle
   return node
 }
 
-interface Cover {
+interface PaneCover {
   image: HTMLImageElement | null
   height: number
 }
 
-export function coverOf(gallery: ExtendedGallery): Cover {
+/** The cover at the size the Extended listing gives it, which Thumbnail shares. */
+export function coverOf(gallery: ExtendedGallery): HTMLImageElement | null {
   const { cover } = gallery.snapshot
   const source = gallery.bindings.cover
-  if (!cover || !source) return { image: null, height: 0 }
+  if (!cover || !source) return null
   const image = copy(source)
   if (cover.deferredSource) {
     image.setAttribute('src', cover.deferredSource)
     image.removeAttribute('data-src')
   }
-  const geometry = coverGeometry(cover.width, cover.height)
-  if (geometry) {
-    image.style.width = `${geometry.width}px`
-    image.style.height = `${geometry.height}px`
-    image.style.top = `${geometry.top}px`
+  return image
+}
+
+/** The site writes a cover's size and crop in pixels, already at its own scale. */
+export function resize(node: HTMLElement, ratio: number): void {
+  if (ratio === 1) return
+  for (const property of ['width', 'height', 'top']) {
+    const value = Number.parseFloat(node.style.getPropertyValue(property))
+    if (value) node.style.setProperty(property, `${Math.round(value * ratio)}px`)
   }
-  return { image, height: geometry ? geometry.height : cover.sourceHeight }
+}
+
+/** The cover in the pane shown on hover, which the site's Cover Scaling leaves alone. */
+export function paneCoverOf(gallery: ExtendedGallery): PaneCover {
+  const { cover, coverScale, frameHeight } = gallery.snapshot
+  const image = coverOf(gallery)
+  if (image) resize(image, 1 / coverScale)
+  return { image, height: Math.round((cover?.height || frameHeight) / coverScale) }
 }
 
 export function categoryOf(gallery: ExtendedGallery, className: string): HTMLElement | null {

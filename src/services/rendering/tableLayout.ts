@@ -1,7 +1,7 @@
 import { localizeText, type MessageKey } from '@/composables/useI18n'
 import type { ExtendedGallery } from '../gallerySnapshot'
 import { copy } from './galleryCompatibility'
-import { categoryOf, coverOf, downloadOf, element, postedOf, titleOf } from './galleryFragments'
+import { categoryOf, downloadOf, element, paneCoverOf, postedOf, titleOf } from './galleryFragments'
 import { tagAreaOf, type TagOptions } from './tagArea'
 import type { NativeItem, NativeLayout } from './nativeLayouts'
 import type { TagSelection } from './nativeTagSelection'
@@ -40,7 +40,7 @@ function paneOf(doc: Document, gallery: ExtendedGallery, categoryClassName: stri
   const pane = element(doc, 'div', 'glthumb')
   pane.id = `it${gallery.snapshot.gid}`
   const picture = element(doc, 'div')
-  const cover = coverOf(gallery)
+  const cover = paneCoverOf(gallery)
   if (cover.image) picture.append(cover.image)
   pane.append(picture)
 
@@ -55,7 +55,7 @@ function paneOf(doc: Document, gallery: ExtendedGallery, categoryClassName: stri
   right.append(gallery.bindings.pages ? copy(gallery.bindings.pages) : element(doc, 'div'))
   footer.append(left, right)
   pane.append(footer)
-  pane.style.height = `${(cover.height || gallery.snapshot.frameHeight) + PANE_FOOTER}px`
+  pane.style.height = `${cover.height + PANE_FOOTER}px`
   return pane
 }
 

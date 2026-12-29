@@ -1,6 +1,9 @@
 import type { ExtendedGallery, GalleryBindings, GalleryTagSnapshot } from '../gallerySnapshot'
 import { isHighlighted, PLAIN_TAG_MARK } from './tagPaint'
 
+/** Width of the cover column at the site's default Cover Scaling. */
+const COVER_COLUMN = 250
+
 export const sourceSelector = 'table.itg.glte'
 
 /**
@@ -236,12 +239,12 @@ export function adaptExtendedGallery(row: HTMLTableRowElement): ExtendedGallery 
         : null,
       cover: cover
         ? {
-            width: cover.naturalWidth || pixels(cover, 'width') || Number(cover.getAttribute('width')),
-            height: cover.naturalHeight || pixels(cover, 'height') || Number(cover.getAttribute('height')),
-            sourceHeight: pixels(cover, 'height'),
+            height: pixels(cover, 'height'),
             deferredSource: cover.getAttribute('data-src'),
           }
         : null,
+      // The setting is a whole percentage; the column width it becomes is rounded to pixels
+      coverScale: Math.round((pixels(coverCell, 'width') || COVER_COLUMN) / COVER_COLUMN * 100) / 100,
       frameHeight: pixels(frame, 'height'),
       frameStyle: frame?.getAttribute('style') ?? null,
       tags: tags.map((tag): GalleryTagSnapshot => ({

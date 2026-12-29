@@ -67,6 +67,41 @@ describe('native listing DOM compatibility', () => {
   })
 })
 
+describe('cover sizes', () => {
+  const coverStyles = (listing: Element) => Array.from(listing.querySelectorAll('.gl3t'), frame =>
+    [frame, frame.querySelector('img')!].map(node => node.getAttribute('style')))
+
+  it('draws every Thumbnail cover at the size the site gives it, narrow ones included', () => {
+    const native = parseListing(fixtures.t)
+    omitNativeAdvertisements(native)
+    expect(coverStyles(render(parseListing(fixtures.e), 't').element)).toEqual(coverStyles(native))
+  })
+
+  it.each(['m', 'p', 'l'] as const)('draws every hover pane of %s at the size the site gives it', view => {
+    const panes = (listing: Element) => Array.from(listing.querySelectorAll<HTMLElement>('.glthumb'), pane =>
+      [pane.style.height, pane.querySelector('img')!.getAttribute('style')])
+    expect(panes(render(parseListing(fixtures.e), view).element)).toEqual(panes(parseListing(fixtures[view])))
+  })
+
+  // Sizes and grid rules the site sent with Cover Scaling at 150
+  it('follows the site\'s Cover Scaling in Thumbnail and leaves the hover pane at its default size', () => {
+    const source = parseListing(fixtures.e)
+    const row = outerRows(source)[0]
+    row.querySelector('.gl1e')!.setAttribute('style', 'width:375px')
+    row.querySelector('.gl1e > div')!.setAttribute('style', 'height:510px;width:309px')
+    row.querySelector('.gl1e img')!.setAttribute('style', 'height:563px;width:309px;top:-26px')
+
+    const { element } = render(source, 't')
+    expect(coverStyles(element)[0]).toEqual(['height:510px;width:309px', 'height:563px;width:309px;top:-26px'])
+    const rules = source.ownerDocument.getElementById('evr-native-thumbnail-style')!.textContent!
+    expect(rules).toContain('min-width: 375px; max-width: 600px')
+    expect(Array.from(rules.matchAll(/max-width: (\d+)px\) /g), match => match[1])).toEqual(['2040', '1635', '1230'])
+    const pane = render(source, 'l').element.querySelector<HTMLElement>('.glthumb')!
+    const image = pane.querySelector('img')!.style
+    expect([pane.style.height, image.width, image.height, image.top]).toEqual(['421px', '206px', '375px', '-17px'])
+  })
+})
+
 describe('public tag metadata', () => {
   it('passes on each tag name with the site class for its tier', () => {
     const source = parseListing(fixtures.e)

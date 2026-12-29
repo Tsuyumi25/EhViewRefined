@@ -11,7 +11,6 @@ export interface NativeItem {
 
 export interface NativeLayout {
   root: { tag: 'table' | 'div'; className: string }
-  initialize?: (doc: Document) => void
   createContainer?: (root: HTMLElement) => HTMLElement
   renderItem: (doc: Document, gallery: ExtendedGallery, tags: TagOptions) => NativeItem
 }

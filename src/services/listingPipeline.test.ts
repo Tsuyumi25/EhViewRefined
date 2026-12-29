@@ -70,6 +70,26 @@ describe('createListingPipeline', () => {
     expect(outerRows(source).filter(row => galleryKey(row)).map(gidOf)).toEqual(order)
   })
 
+  it.each([[250, '1370px'], [375, '2055px']])('gives the page room for the columns of Thumbnail (cover column %ipx)', (column, width) => {
+    const wrapper = source.closest<HTMLElement>('.ido')!
+    for (const cell of source.querySelectorAll('.gl1e')) cell.setAttribute('style', `width:${column}px`)
+    const pipeline = createListingPipeline(source)
+    pipeline.setView('t')
+    expect(wrapper.style.maxWidth).toBe(width)
+    pipeline.setView('l')
+    expect(wrapper.style.maxWidth).toBe('')
+    pipeline.setView('t')
+    expect(wrapper.style.maxWidth).toBe(width)
+    wrapper.style.maxWidth = '900px'
+    pipeline.refreshTags()
+    pipeline.setView('e')
+    expect(wrapper.style.maxWidth).toBe('900px')
+    pipeline.setView('t')
+    expect(wrapper.style.maxWidth).toBe(width)
+    pipeline.setView('l')
+    expect(wrapper.style.maxWidth).toBe('900px')
+  })
+
   it('puts every row back when it goes away while another view is shown', () => {
     const order = outerRows(source).filter(row => galleryKey(row)).map(gidOf)
     const pipeline = createListingPipeline(source)

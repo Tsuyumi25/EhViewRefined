@@ -4,18 +4,22 @@ import { categoryOf, coverOf, downloadOf, element, postedOf, titleOf } from './g
 import { tagAreaOf, type TagOptions } from './tagArea'
 import type { NativeItem, NativeLayout } from './nativeLayouts'
 
-/** Extended responses omit the native Thumbnail page's inline grid rules. */
-function installNativeThumbnailStyles(doc: Document): void {
+/**
+ * Extended responses omit the native Thumbnail page's inline grid rules. The site
+ * multiplies the cell widths and the breakpoints by its Cover Scaling setting.
+ */
+function installNativeThumbnailStyles(doc: Document, scale: number): void {
   if (doc.getElementById('evr-native-thumbnail-style')) return
   const style = doc.createElement('style')
   style.id = 'evr-native-thumbnail-style'
+  const px = (value: number) => `${Math.round(value * scale)}px`
   style.textContent = `
 @supports (display: grid) {
   .gld { display: grid; grid-template-columns: repeat(5, 1fr); }
-  .gl1t { min-width: 250px; max-width: 400px; }
-  @media screen and (max-width: 1360px) { .gld { grid-template-columns: repeat(4, 1fr); } }
-  @media screen and (max-width: 1090px) { .gld { grid-template-columns: repeat(3, 1fr); } }
-  @media screen and (max-width: 820px) { .gld { grid-template-columns: repeat(2, 1fr); } }
+  .gl1t { min-width: ${px(250)}; max-width: ${px(400)}; }
+  @media screen and (max-width: ${px(1360)}) { .gld { grid-template-columns: repeat(4, 1fr); } }
+  @media screen and (max-width: ${px(1090)}) { .gld { grid-template-columns: repeat(3, 1fr); } }
+  @media screen and (max-width: ${px(820)}) { .gld { grid-template-columns: repeat(2, 1fr); } }
 }`
   ;(doc.head ?? doc.documentElement).append(style)
 }
@@ -34,6 +38,7 @@ function favouritePanel(doc: Document, gallery: ExtendedGallery): HTMLElement | 
 
 function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagOptions): NativeItem {
   const { snapshot, bindings } = gallery
+  installNativeThumbnailStyles(doc, snapshot.coverScale)
   const card = element(doc, 'div', 'gl1t')
   if (snapshot.fresh !== null) card.setAttribute('data-new', snapshot.fresh)
   card.append(titleOf(doc, gallery, 'gl4t glname glink'))
@@ -43,13 +48,7 @@ function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagO
   const link = element(doc, 'a')
   link.setAttribute('href', snapshot.href)
   const cover = coverOf(gallery)
-  if (cover.image) {
-    link.append(cover.image)
-    if (cover.height > 0) {
-      frame.style.width = '250px'
-      frame.style.height = `${Math.min(340, cover.height)}px`
-    }
-  }
+  if (cover) link.append(cover)
   frame.append(link)
   card.append(frame)
 
@@ -82,6 +81,5 @@ function thumbnailItem(doc: Document, gallery: ExtendedGallery, tagOptions: TagO
 
 export const thumbnailLayout: NativeLayout = {
   root: { tag: 'div', className: 'itg gld' },
-  initialize: installNativeThumbnailStyles,
   renderItem: thumbnailItem,
 }

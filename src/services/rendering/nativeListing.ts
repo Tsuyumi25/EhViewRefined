@@ -15,7 +15,6 @@ export interface NativeListing {
 
 export function createNativeListing(doc: Document, view: NativeView, tagOptions: TagOptions): NativeListing {
   const layout = nativeLayouts[view]
-  layout.initialize?.(doc)
   installTagAreaStyles(doc)
   const root = doc.createElement(layout.root.tag)
   root.className = layout.root.className

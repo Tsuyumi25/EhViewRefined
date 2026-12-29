@@ -4,9 +4,13 @@ export interface ListingHost {
   /** The node currently standing in the listing's place. */
   readonly element: HTMLElement
   mount(node: HTMLElement, view: ListView): void
+  /** Gives the page the width the site gives it in Thumbnail; another script's later width stays. */
+  widen(coverScale: number): void
   dispose(): void
 }
 
+/** The site's own page width in Thumbnail at its default Cover Scaling. */
+const THUMBNAIL_PAGE = 1370
 const TAG_SELECTOR = '.gt, .gtl, .gtw'
 
 // 勾選狀態只活在 property 上，複製當下帶過去；之後換檢視由 syncSelection 依 key 接回。
@@ -74,16 +78,18 @@ export function insertItems(container: HTMLElement, items: readonly HTMLElement[
 export function createListingHost(source: HTMLTableElement): ListingHost {
   const doc = source.ownerDocument
   const wrapper = source.closest<HTMLElement>('.ido')
-  const originalWidth = wrapper?.style.getPropertyValue('max-width') ?? ''
-  const originalWidthPriority = wrapper?.style.getPropertyPriority('max-width') ?? ''
   const start = doc.createComment('evr')
   source.before(start)
 
   let mounted: HTMLElement = source
+  let widened = ''
+  let replaced = { width: '', priority: '' }
 
   function restoreWidth() {
-    if (!wrapper || wrapper.style.maxWidth !== '1370px') return
-    if (originalWidth) wrapper.style.setProperty('max-width', originalWidth, originalWidthPriority)
+    const ours = widened
+    widened = ''
+    if (!wrapper || !ours || wrapper.style.maxWidth !== ours) return
+    if (replaced.width) wrapper.style.setProperty('max-width', replaced.width, replaced.priority)
     else wrapper.style.removeProperty('max-width')
   }
 
@@ -99,9 +105,17 @@ export function createListingHost(source: HTMLTableElement): ListingHost {
       return mounted
     },
     mount(node, view) {
-      if (view === 't' && wrapper) wrapper.style.setProperty('max-width', '1370px')
-      else restoreWidth()
+      if (view !== 't') restoreWidth()
       place(node)
+    },
+    widen(coverScale) {
+      if (!wrapper || widened) return
+      replaced = {
+        width: wrapper.style.getPropertyValue('max-width'),
+        priority: wrapper.style.getPropertyPriority('max-width'),
+      }
+      widened = `${Math.round(THUMBNAIL_PAGE * coverScale)}px`
+      wrapper.style.setProperty('max-width', widened)
     },
     dispose() {
       restoreWidth()

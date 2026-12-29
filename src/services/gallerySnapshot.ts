@@ -18,10 +18,8 @@ export interface GalleryBindings {
 }
 
 export interface GalleryCoverSnapshot {
-  width: number
+  /** As the site declares it, at its own cover scale. */
   height: number
-  /** Declared height of the source image, used when the ratio is unknown. */
-  sourceHeight: number
   deferredSource: string | null
 }
 
@@ -39,6 +37,8 @@ export interface GallerySnapshot {
   categoryTone: string | null
   /** Null when the source carries no cover image; the frame can still exist. */
   cover: GalleryCoverSnapshot | null
+  /** The site's Cover Scaling setting, 1 at its default 100%. */
+  coverScale: number
   frameHeight: number
   frameStyle: string | null
   /** Aligned by index to the tag bindings. */
