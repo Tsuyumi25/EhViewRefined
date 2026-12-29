@@ -18,11 +18,11 @@ interface TableStructure {
   categoryClassName: string
   columns: readonly Column[]
   favouriteClassName: string
+  titleTagsClassName?: string
 }
 
 interface TableDefinition extends TableStructure {
   tags: TagSelection
-  titleTagsClassName?: string
 }
 
 interface RowContext {
@@ -194,15 +194,13 @@ const minimalStructure: TableStructure = {
     { className: 'gl5m glhide', header: 'columns.uploader', headerClassName: 'glhide', render: uploaderCell },
   ],
   favouriteClassName: 'glfav',
+  // The site's tight tag line; its own Minimal draws no tags, so only Minimal+ ever carries it there
+  titleTagsClassName: 'gltm',
 }
 
 export const minimalLayout = tableLayout({ ...minimalStructure, tags: 'none' })
 
-export const minimalPlusLayout = tableLayout({
-  ...minimalStructure,
-  tags: 'styled',
-  titleTagsClassName: 'gltm',
-})
+export const minimalPlusLayout = tableLayout({ ...minimalStructure, tags: 'styled' })
 
 export const compactLayout = tableLayout({
   rootClassName: 'itg gltc',
