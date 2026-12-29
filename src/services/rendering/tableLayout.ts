@@ -2,7 +2,7 @@ import { localizeText, type MessageKey } from '@/composables/useI18n'
 import type { ExtendedGallery } from '../gallerySnapshot'
 import { copy } from './galleryCompatibility'
 import { categoryOf, downloadOf, element, paneCoverOf, postedOf, titleOf } from './galleryFragments'
-import { tagAreaOf, type TagOptions } from './tagArea'
+import { asksForEveryTag, EVERY_TAG_CLASS, tagAreaOf, type TagOptions } from './tagArea'
 import type { NativeItem, NativeLayout } from './nativeLayouts'
 import type { TagSelection } from './nativeTagSelection'
 
@@ -95,6 +95,7 @@ function titleCell(context: RowContext): HTMLElement {
   const tags = tagAreaOf(gallery, definition.tags, context.tagOptions, 'gt')
   if (tags.length > 0) {
     const holder = element(doc, 'div', definition.titleTagsClassName)
+    if (asksForEveryTag(context.tagOptions)) holder.classList.add(EVERY_TAG_CLASS)
     holder.append(...tags)
     title.append(holder)
   }

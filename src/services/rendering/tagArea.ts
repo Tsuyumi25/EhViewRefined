@@ -21,6 +21,7 @@ export const plainTagOptions: TagOptions = { group: false, uploader: false, allM
 
 const UPLOADER_NAMESPACE = 'uploader'
 const GROUPS_CLASS = 'evr-tag-groups'
+export const EVERY_TAG_CLASS = 'evr-every-tag'
 const UPLOADER_ROW_CLASS = 'evr-uploader-row'
 const STYLE_ID = 'evr-tag-area-style'
 
@@ -137,16 +138,21 @@ export function syncUploaderRow(row: HTMLTableRowElement, uploader: string | nul
   name.append(holder)
 }
 
+/** The site cuts Compact's tags to one line and Minimal+'s to two, which would hide what these settings ask for. */
+export function asksForEveryTag(options: TagOptions): boolean {
+  return options.group || options.allMyTags || options.allOtherTags
+}
+
 export function installTagAreaStyles(doc: Document): void {
   if (doc.getElementById(STYLE_ID)) return
   const style = doc.createElement('style')
   style.id = STYLE_ID
   // The site styles the namespace table only inside Extended's .gl4e; the simulated views get the same shape here.
-  // Minimal+ caps its tag line at two lines (max-height: 36px), which would clip the rows into the next gallery
   style.textContent = `
 .${GROUPS_CLASS} { border-collapse: collapse; border-spacing: 0; margin: 0; }
 .${GROUPS_CLASS} td { padding: 0; border: none; vertical-align: top; }
 .${GROUPS_CLASS} td.tc { padding: 2px 4px 0 0; white-space: nowrap; text-align: right; }
-.gltm:has(> .${GROUPS_CLASS}) { max-height: none; }`
+.gltm.${EVERY_TAG_CLASS} { max-height: none; }
+.gl3c > a > div.${EVERY_TAG_CLASS} { height: auto; }`
   ;(doc.head ?? doc.documentElement).append(style)
 }
